@@ -1,0 +1,186 @@
+# m h  dom mon dow   command																									
+#20 1 * * * /home/bkup/bin/DatabaseBackup.sh																									
+#### Start here																									
+5 20 * * * echo " " > /var/mail/mail																									
+																									
+#																									
+#New pull and post Sh																									
+#																									
+#********************************Start******************************																									
+05 5 * * * /samba/pubvol01/upload/tools/NewConnectorPullPost/LocalSyncUtil/RunPull.sh																									
+05 7 * * * /samba/pubvol01/upload/tools/NewConnectorPullPost/LocalSyncUtil/RunPull.sh																									
+*/15 *  * * * /samba/pubvol01/upload/tools/NewConnectorPullPost/LocalSyncUtil/SchedulePost/RunPost.sh																									
+05 5 * * * /samba/pubvol01/upload/tools/NewConnectorPullPost/LocalSyncUtil/RunPull.sh																									
+05 7 * * * /samba/pubvol01/upload/tools/NewConnectorPullPost/LocalSyncUtil/RunPull.sh																									
+*/15 *  * * * /samba/pubvol01/upload/tools/NewConnectorPullPost/LocalSyncUtil/SchedulePost/RunPost.sh																									
+40 15 * * * /samba/pubvol01/upload/tools/NewConnectorPullPost/LocalSyncUtil/VQResponse/VQAutoResponse.sh																																																		
+20 7 * * * /samba/pubvol01/upload/tools/NewConnectorPullPost/LocalSyncUtil/DuplicateResponse/DuplicateAutoResponse.sh																									
+																									
+																									
+																									
+18 * * * * /process/bin/SOC/monitor.sh >> /process/bin/SOC/monitor.log																									
+																									
+																									
+#																									
+# It download files from Google Drive																									
+#																									
+7 20 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/rundownloadbc.sh																									
+7 21 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/UploadFilesData.sh																									
+*/5 * * * * /samba/pubvol01/upload/tools/LocalSyncUtil/ImageSync.sh																									
+#																									
+#																									
+																									
+40 7 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/RunMCPull.sh																									
+30 7 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/SIDES_SaveAttachmentUtil/saveattachment.sh																									
+5 1 * * * /etc/init.d/tomcat stop;sleep 160; pkill java;sleep 5;/etc/init.d/tomcat start																									
+15 1 * * * /process/bin/tomcat_restart																									
+																								
+*/30 *  * * * /samba/pubvol01/upload/tools/LocalSyncUtil/CRSSyncDataUtility.sh																									
+																									
+*/53 * * * * /samba/pubvol01/upload/tools/LocalSyncUtil/RunDailyAuditUtil.sh																									
+30 17  * * * /samba/pubvol01/upload/tools/LocalSyncUtil/RunGoogleDriveSync.sh																									
+																									
+																								
+*/5  *  * * * /samba/pubvol01/upload/tools/freememory.sh																									
+																									
+																									
+																									
+																									
+																									
+10 15 * * * /process/bin/audit/CRS_Daily_EmailList_Util/CRS_Daily_Email_List_Util.sh																																																	
+*/30 00-15,16-22 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/AutoSendCRSUtility/AutoSendCRSUtil.sh																																																		
+9 15 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/AutoSendCRSUtility/AutoSendCRSUtil.sh																									
+																									
+																									
+																									
+##Determination																									
+																									
+######1707 Determination																									
+50 15 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/1707/determination_hearing_email/determination_email.sh																									
+00 */1 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/1707/1707_determination_hearing_rfs/determination.sh																									
+																									
+																									
+																									
+																									
+#																									
+# NJ Noncharge Download																									
+#																									
+																									
+45 21 * * * /samba/pubvol01/upload/tools/NJ_Non-Charges_Upload_Util/process-nj-non-charge-file.sh																									
+																									
+####################### End NN non-Charge Download ##########################################																									
+																									
+######################## CRS Notification & Reminder Email Utility ##########################																									
+40 15 * * * /samba/pubvol01/upload/tools/CRSNotificationEmailUtil.sh																									
+																									
+00 9 * * * /samba/pubvol01/upload/tools/CRSReminderEmailUtil.sh																									
+######################## End ################################################################																									
+																									
+######################## Schedule 1629/1625 (Duplicate & VQ Auto Response)  along with report email utility at 01/07/19 ####################																									
+																																																
+																									
+10 8 * * 0,1,2,3,4,6 /samba/pubvol01/upload/tools/ReportEmailUtility.sh																									
+																									
+10 8 * * 5 /samba/pubvol01/upload/tools/CoFailedReportEmailUtility.sh																									
+########################      End         ###################################################################################################																									
+																									
+#################################																									
+#04/23/19 Auto Response Audit Utility																									
+05 17 * * * /samba/pubvol01/upload/tools/AutoResponseAudit/AutoResponseAuditUtility.sh																									
+################################																									
+																									
+																									
+##### Rotate Catalina.out everyday and copy date wise																									
+																									
+55 11 * * * /process/bin/RotateLogs.sh																									
+######### end rotate log utility #######																									
+																																																																																																																									
+																									
+																									
+# VQ Pre Audit Utility																									
+																									
+35 15 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/cd lsides_vq_audit/VQPreAudit.sh																									
+																																																	
+																									
+# Google  Drive Delete ROC App																									
+*/59 * * * * /samba/pubvol01/upload/tools/LocalSyncUtil/gdrive/GdriveDeleteROC.sh																									
+######  end DropBox ############																									
+																																																		
+																																																	
+																									
+## 1812 Auto Calculate Total Client Liability Utility AL 08/05/20																									
+05 6 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/1812/AutoCalculateTotalClientLiability.sh																									
+##### End Liability Utility																									
+																									
+## 1894 No liability showing in report but in v4 07/23/20																									
+40 9 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/UpdateTotalClientLiabilityIntoReports/UpdateTotalClientLiabilityIntoReports.sh																									
+####### End liability ##################################																									
+																									
+#####AL[10/27/20] AvoidedLiability is not showing on reports bug ###																									
+05 21 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/UpdateAvoidedLiabilityInReports/run.sh																									
+####### end ###########																									
+																									
+																									
+###### Mantis 1906 08/12/20 ##############################																									
+45 7 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/crsduedateissue/run.sh																									
+#######################																									
+																									
+																									
+################## CRS sent daily audit report 08/25/20 ######################																									
+50 7 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/dailyaudit/reportaudit/CRSDailyAudit.sh																									
+###############################																									
+																									
+####### Undefined bug fix 1869 ########																									
+05 23 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/undefined_name/undefinedNameFound.sh																									
+####### end undefined ###########																									
+																									
+##########AL[10/16/20] 1840 Update avoided_liability utility runs at every Sat ##############																									
+59 9 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/1840/UpdateAvoidedLiability.sh																									
+################ End 1840 ######################																									
+																									
+#########  AL[12/28/20] 1912 Send weekly list of claims built from charges #######																									
+																									
+20 8 * * 6 /samba/pubvol01/upload/tools/LocalSyncUtil/1912/run.sh																									
+																									
+########################## End ##########																									
+																									
+																									
+####### [AL 02/09/21] 1972 SIDES due utility ###############																									
+30 16 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/sides_due_util/DailyDueReport.sh																									
+####### End ###########																									
+																									
+																									
+##																									
+## 2007 send_crs_link_response																									
+#																									
+																									
+*/5 * * * * /samba/pubvol01/upload/tools/LocalSyncUtil/2007/send_crs_link_response/send_crs_link_response.sh																									
+																									
+#																									
+# EmailBlockUtility - 1987																									
+#																									
+																									
+5 8 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/1987/Email_Blocked_Send_Notification/Email_Blocked_Send_Notification.sh																									
+																									
+#																									
+# SSN_Converted_Weekly_Report ==> 2002																									
+#																									
+40 8 6 * * /samba/pubvol01/upload/tools/LocalSyncUtil/2002/SSN_Converted_Weekly_Report/SSN_Converted_Weekly_Report.sh																									
+																									
+																									
+# Adding for deleting old db backup files																									
+0 21 * * * /process/bin/RemoveOldBkupFiles.sh		
+
+#Adding Utility for update SepCode and ESL from CSV file																									
+20 23 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/UpdateSepcodeEslFromSheet/UpdateSepCodeEslFromSheet.sh																									
+																									
+#Adding Utility for send BC email to Local office																									
+*/30 * * * * /samba/pubvol01/upload/tools/LocalSyncUtil/email_charge_claim_protested_tolocal.sh																									
+																									
+## /home/imgdocs daily backup																									
+15 17 * * * /process/bin/imgdocs_daily_bakup.sh																									
+00 23 * * * /process/bin/imgdocs_daily_bakup.sh																									
+																									
+## PAAPIPull.sh for Mantis 2313 Pull Sepration data																									
+#																									
+00 04 * * 1 /samba/pubvol01/upload/tools/LocalSyncUtil/PA_Pull_SepPayroll/PAAPIPull.sh																																																

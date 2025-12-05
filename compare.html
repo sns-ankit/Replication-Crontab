@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSV Table Comparison Tool</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo i {
+            font-size: 2.5rem;
+            color: #667eea;
+        }
+
+        .logo h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin: 0;
+        }
+
+        .config-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .config-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 20px;
+            align-items: end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .comparison-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .csv-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .panel-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            font-size: 0.9rem;
+            color: #718096;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        .data-table th {
+            background: #f7fafc;
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #4a5568;
+            border-bottom: 2px solid #e2e8f0;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .data-table td {
+            padding: 10px 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #2d3748;
+        }
+
+        .data-table tbody tr:hover {
+            background: #f7fafc;
+        }
+
+        .difference-highlight {
+            background: #fed7d7;
+            border-left: 4px solid #e53e3e;
+        }
+
+        .difference-highlight td {
+            color: #c53030;
+            font-weight: 500;
+        }
+
+        .new-row {
+            background: #c6f6d5;
+            border-left: 4px solid #38a169;
+        }
+
+        .new-row td {
+            color: #2f855a;
+            font-weight: 500;
+        }
+
+        .missing-row {
+            background: #fed7d7;
+            border-left: 4px solid #e53e3e;
+            opacity: 0.7;
+        }
+
+        .missing-row td {
+            color: #c53030;
+            font-weight: 500;
+        }
+
+        .summary-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .summary-card {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .summary-card h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .summary-card p {
+            color: #718096;
+            font-weight: 500;
+            margin: 0;
+        }
+
+        .differences-list {
+            background: #f7fafc;
+            border-radius: 12px;
+            padding: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .differences-list h3 {
+            margin-bottom: 15px;
+            color: #2d3748;
+        }
+
+        .difference-item {
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            background: white;
+            border-left: 4px solid #667eea;
+        }
+
+        .difference-item.new {
+            border-left-color: #38a169;
+            background: #f0fff4;
+        }
+
+        .difference-item.missing {
+            border-left-color: #e53e3e;
+            background: #fff5f5;
+        }
+
+        .difference-item.changed {
+            border-left-color: #d69e2e;
+            background: #fffbeb;
+        }
+
+        .mysqldump-section {
+            background: #f7fafc;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .mysqldump-section h3 {
+            margin-bottom: 15px;
+            color: #2d3748;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .mysqldump-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .mysqldump-output {
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .mysqldump-output textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            resize: vertical;
+            background: #f8f9fa;
+            color: #2d3748;
+        }
+
+        .mysqldump-output textarea:focus {
+            outline: none;
+            background: white;
+        }
+
+        .drop-tables-section {
+            background: #f7fafc;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .drop-tables-section h3 {
+            margin-bottom: 15px;
+            color: #2d3748;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .drop-tables-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .drop-tables-output {
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .drop-tables-output textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            resize: vertical;
+            background: #f8f9fa;
+            color: #2d3748;
+        }
+
+        .drop-tables-output textarea:focus {
+            outline: none;
+            background: white;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e2e8f0;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 1200px) {
+            .comparison-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .config-form {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-table"></i>
+                    <h1>CSV Table Comparison Tool</h1>
+                </div>
+            </div>
+        </header>
+
+        <!-- Configuration Panel -->
+        <div class="config-panel">
+            <div class="config-form">
+                <div class="form-group">
+                    <label for="csv1Path">CSV File 1 Path:</label>
+                    <input type="text" id="csv1Path" value="mysql_tables_dcrv4_2025-08-06 (1).csv" placeholder="Enter filename (e.g., file1.csv)">
+                </div>
+                <div class="form-group">
+                    <label for="csv2Path">CSV File 2 Path:</label>
+                    <input type="text" id="csv2Path" value="mysql_tables_dcrv4_2025-08-06.csv" placeholder="Enter filename (e.g., file2.csv)">
+                </div>
+                <button class="btn btn-primary" onclick="loadAndCompare()">
+                    <i class="fas fa-sync-alt"></i> Compare Files
+                </button>
+            </div>
+        </div>
+
+        <!-- Comparison Container -->
+        <div class="comparison-container" id="comparisonContainer">
+            <div class="csv-panel">
+                <div class="panel-header">
+                    <div class="panel-title">File 1 (Sorted A-Z)</div>
+                    <div class="stats" id="stats1">
+                        <span>Tables: 0</span>
+                        <span>Total Rows: 0</span>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="data-table" id="table1">
+                        <thead>
+                            <tr>
+                                <th>Table Name</th>
+                                <th>Row Count</th>
+                                <th>Size (MB)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody1">
+                            <tr>
+                                <td colspan="3" class="loading">
+                                    <div class="spinner"></div>
+                                    <p>Select files to compare</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="csv-panel">
+                <div class="panel-header">
+                    <div class="panel-title">File 2 (Sorted A-Z)</div>
+                    <div class="stats" id="stats2">
+                        <span>Tables: 0</span>
+                        <span>Total Rows: 0</span>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="data-table" id="table2">
+                        <thead>
+                            <tr>
+                                <th>Table Name</th>
+                                <th>Row Count</th>
+                                <th>Size (MB)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody2">
+                            <tr>
+                                <td colspan="3" class="loading">
+                                    <div class="spinner"></div>
+                                    <p>Select files to compare</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Panel -->
+        <div class="summary-panel" id="summaryPanel" style="display: none;">
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <h3 id="totalTables1">0</h3>
+                    <p>Tables in File 1</p>
+                </div>
+                <div class="summary-card">
+                    <h3 id="totalTables2">0</h3>
+                    <p>Tables in File 2</p>
+                </div>
+                <div class="summary-card">
+                    <h3 id="newTables">0</h3>
+                    <p>New Tables</p>
+                </div>
+                <div class="summary-card">
+                    <h3 id="missingTables">0</h3>
+                    <p>Missing Tables</p>
+                </div>
+                <div class="summary-card">
+                    <h3 id="changedTables">0</h3>
+                    <p>Changed Tables</p>
+                </div>
+                <div class="summary-card">
+                    <h3 id="unchangedTables">0</h3>
+                    <p>Unchanged Tables</p>
+                </div>
+            </div>
+            
+            <div class="differences-list">
+                <h3>Detailed Differences</h3>
+                <div id="differencesList">
+                    <!-- Differences will be populated here -->
+                </div>
+            </div>
+            
+            <div class="mysqldump-section" id="mysqldumpSection" style="display: none;">
+                <h3>🔄 mysqldump Commands for Changed Tables</h3>
+                <div class="mysqldump-controls">
+                    <button class="btn btn-primary" onclick="generateMysqldump()">
+                        <i class="fas fa-download"></i> Generate mysqldump Command
+                    </button>
+                    <button class="btn btn-secondary" onclick="copyMysqldump()">
+                        <i class="fas fa-copy"></i> Copy Command
+                    </button>
+                </div>
+                <div class="mysqldump-output">
+                    <textarea id="mysqldumpCommand" readonly placeholder="mysqldump command will appear here..."></textarea>
+                </div>
+            </div>
+            
+            <div class="drop-tables-section" id="dropTablesSection" style="display: none;">
+                <h3>🗑️ DROP TABLE Statements for Changed Tables</h3>
+                <div class="drop-tables-controls">
+                    <button class="btn btn-primary" onclick="generateDropTables()">
+                        <i class="fas fa-trash"></i> Generate DROP Statements
+                    </button>
+                    <button class="btn btn-secondary" onclick="copyDropTables()">
+                        <i class="fas fa-copy"></i> Copy Statements
+                    </button>
+                </div>
+                <div class="drop-tables-output">
+                    <textarea id="dropTablesCommand" readonly placeholder="DROP TABLE statements will appear here..."></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let csvData1 = [];
+        let csvData2 = [];
+
+        // Load and compare CSV files
+        async function loadAndCompare() {
+            const csv1Path = document.getElementById('csv1Path').value;
+            const csv2Path = document.getElementById('csv2Path').value;
+
+            if (!csv1Path || !csv2Path) {
+                alert('Please enter both CSV file paths');
+                return;
+            }
+
+            try {
+                // Show loading state
+                showLoading();
+
+                // Load both CSV files
+                const [data1, data2] = await Promise.all([
+                    loadCSV(csv1Path),
+                    loadCSV(csv2Path)
+                ]);
+
+                csvData1 = data1;
+                csvData2 = data2;
+
+                // Display data
+                displayData(data1, data2);
+                
+                // Compare and show differences
+                const differences = compareData(data1, data2);
+                displayDifferences(differences);
+                
+                // Show summary
+                displaySummary(data1, data2, differences);
+
+            } catch (error) {
+                console.error('Error loading CSV files:', error);
+                alert('Error loading CSV files: ' + error.message);
+            }
+        }
+
+        // Load CSV file
+        async function loadCSV(filePath) {
+            try {
+                // Use the server endpoint to load CSV files
+                const response = await fetch(`/csv/${encodeURIComponent(filePath)}`);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const csvText = await response.text();
+                return parseCSV(csvText);
+            } catch (error) {
+                throw new Error(`Failed to load ${filePath}: ${error.message}`);
+            }
+        }
+
+        // Parse CSV text
+        function parseCSV(csvText) {
+            const lines = csvText.trim().split('\n');
+            const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
+            
+            return lines.slice(1).map(line => {
+                const values = line.split(',').map(v => v.trim().replace(/"/g, ''));
+                const row = {};
+                headers.forEach((header, index) => {
+                    row[header] = values[index] || '';
+                });
+                return row;
+            });
+        }
+
+        // Display data in tables
+        function displayData(data1, data2) {
+            // Sort data alphabetically by table name
+            const sortedData1 = [...data1].sort((a, b) => a['Table Name'].localeCompare(b['Table Name']));
+            const sortedData2 = [...data2].sort((a, b) => a['Table Name'].localeCompare(b['Table Name']));
+            
+            displayTable(sortedData1, 'tbody1', 'stats1');
+            displayTable(sortedData2, 'tbody2', 'stats2');
+        }
+
+        // Display single table
+        function displayTable(data, tbodyId, statsId) {
+            const tbody = document.getElementById(tbodyId);
+            const stats = document.getElementById(statsId);
+            
+            if (data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" class="loading">No data found</td></tr>';
+                stats.innerHTML = '<span>Tables: 0</span><span>Total Rows: 0</span>';
+                return;
+            }
+
+            const totalRows = data.reduce((sum, row) => sum + (parseInt(row['Row Count']) || 0), 0);
+            
+            tbody.innerHTML = data.map(row => `
+                <tr class="${getRowClass(row)}">
+                    <td><strong>${row['Table Name']}</strong></td>
+                    <td>${formatNumber(row['Row Count'])}</td>
+                    <td>${row['Size (MB)']} MB</td>
+                </tr>
+            `).join('');
+
+            stats.innerHTML = `<span>Tables: ${data.length}</span><span>Total Rows: ${formatNumber(totalRows)}</span>`;
+        }
+
+        // Get row class for highlighting
+        function getRowClass(row) {
+            const tableName = row['Table Name'];
+            const rowCount = parseInt(row['Row Count']) || 0;
+            
+            // Check if this table exists in both datasets
+            const inData1 = csvData1.find(r => r['Table Name'] === tableName);
+            const inData2 = csvData2.find(r => r['Table Name'] === tableName);
+            
+            if (!inData1) return 'new-row';
+            if (!inData2) return 'missing-row';
+            
+            const count1 = parseInt(inData1['Row Count']) || 0;
+            const count2 = parseInt(inData2['Row Count']) || 0;
+            
+            if (count1 !== count2) return 'difference-highlight';
+            
+            return '';
+        }
+
+        // Compare data and find differences
+        function compareData(data1, data2) {
+            const differences = {
+                new: [],
+                missing: [],
+                changed: [],
+                unchanged: []
+            };
+
+            const tables1 = new Map(data1.map(row => [row['Table Name'], row]));
+            const tables2 = new Map(data2.map(row => [row['Table Name'], row]));
+
+            // Find new tables in data2
+            for (const [tableName, row2] of tables2) {
+                if (!tables1.has(tableName)) {
+                    differences.new.push({
+                        tableName,
+                        data: row2,
+                        type: 'new'
+                    });
+                }
+            }
+
+            // Find missing tables from data1
+            for (const [tableName, row1] of tables1) {
+                if (!tables2.has(tableName)) {
+                    differences.missing.push({
+                        tableName,
+                        data: row1,
+                        type: 'missing'
+                    });
+                }
+            }
+
+            // Find changed tables
+            for (const [tableName, row1] of tables1) {
+                if (tables2.has(tableName)) {
+                    const row2 = tables2.get(tableName);
+                    const count1 = parseInt(row1['Row Count']) || 0;
+                    const count2 = parseInt(row2['Row Count']) || 0;
+                    
+                    if (count1 !== count2) {
+                        differences.changed.push({
+                            tableName,
+                            oldData: row1,
+                            newData: row2,
+                            oldCount: count1,
+                            newCount: count2,
+                            difference: count2 - count1,
+                            type: 'changed'
+                        });
+                    } else {
+                        differences.unchanged.push({
+                            tableName,
+                            data: row1,
+                            type: 'unchanged'
+                        });
+                    }
+                }
+            }
+
+            return differences;
+        }
+
+        // Display differences
+        function displayDifferences(differences) {
+            const container = document.getElementById('differencesList');
+            
+            let html = '';
+            
+            if (differences.new.length > 0) {
+                html += '<h4 style="color: #38a169; margin: 15px 0 10px 0;">🆕 New Tables</h4>';
+                differences.new.forEach(item => {
+                    html += `
+                        <div class="difference-item new">
+                            <strong>${item.tableName}</strong> - ${formatNumber(item.data['Row Count'])} rows (${item.data['Size (MB)']} MB)
+                        </div>
+                    `;
+                });
+            }
+            
+            if (differences.missing.length > 0) {
+                html += '<h4 style="color: #e53e3e; margin: 15px 0 10px 0;">❌ Missing Tables</h4>';
+                differences.missing.forEach(item => {
+                    html += `
+                        <div class="difference-item missing">
+                            <strong>${item.tableName}</strong> - ${formatNumber(item.data['Row Count'])} rows (${item.data['Size (MB)']} MB)
+                        </div>
+                    `;
+                });
+            }
+            
+            if (differences.changed.length > 0) {
+                html += '<h4 style="color: #d69e2e; margin: 15px 0 10px 0;">📊 Changed Tables</h4>';
+                differences.changed.forEach(item => {
+                    const change = item.difference > 0 ? '+' : '';
+                    html += `
+                        <div class="difference-item changed">
+                            <strong>${item.tableName}</strong> - ${formatNumber(item.oldCount)} → ${formatNumber(item.newCount)} rows (${change}${formatNumber(item.difference)})
+                        </div>
+                    `;
+                });
+            }
+            
+            if (html === '') {
+                html = '<p style="color: #718096; text-align: center;">No differences found between the files.</p>';
+            }
+            
+            container.innerHTML = html;
+        }
+
+        // Display summary
+        function displaySummary(data1, data2, differences) {
+            document.getElementById('totalTables1').textContent = data1.length;
+            document.getElementById('totalTables2').textContent = data2.length;
+            document.getElementById('newTables').textContent = differences.new.length;
+            document.getElementById('missingTables').textContent = differences.missing.length;
+            document.getElementById('changedTables').textContent = differences.changed.length;
+            document.getElementById('unchangedTables').textContent = differences.unchanged.length;
+            
+            document.getElementById('summaryPanel').style.display = 'block';
+            
+            // Show mysqldump and drop tables sections if there are changed tables
+            if (differences.changed.length > 0) {
+                document.getElementById('mysqldumpSection').style.display = 'block';
+                document.getElementById('dropTablesSection').style.display = 'block';
+            }
+        }
+
+        // Generate mysqldump command
+        function generateMysqldump() {
+            const changedTables = getChangedTables();
+            if (changedTables.length === 0) {
+                alert('No changed tables found to generate mysqldump command.');
+                return;
+            }
+
+            const command = buildMysqldumpCommand(changedTables);
+            document.getElementById('mysqldumpCommand').value = command;
+        }
+
+        // Get changed tables from the comparison
+        function getChangedTables() {
+            const changedTables = [];
+            
+            // Get all tables that exist in both datasets
+            const tables1 = new Map(csvData1.map(row => [row['Table Name'], row]));
+            const tables2 = new Map(csvData2.map(row => [row['Table Name'], row]));
+
+            for (const [tableName, row1] of tables1) {
+                if (tables2.has(tableName)) {
+                    const row2 = tables2.get(tableName);
+                    const count1 = parseInt(row1['Row Count']) || 0;
+                    const count2 = parseInt(row2['Row Count']) || 0;
+                    
+                    if (count1 !== count2) {
+                        changedTables.push(tableName);
+                    }
+                }
+            }
+
+            return changedTables;
+        }
+
+        // Build mysqldump command
+        function buildMysqldumpCommand(tables) {
+            const host = prompt('Enter MySQL host (e.g., localhost or 10.168.89.21):', 'localhost');
+            const user = prompt('Enter MySQL username:', 'root');
+            const database = prompt('Enter database name:', 'dcrv4');
+            
+            if (!host || !user || !database) {
+                return 'Command generation cancelled.';
+            }
+
+            // Sort tables alphabetically A to Z
+            const sortedTables = [...tables].sort();
+            const tablesList = sortedTables.join(' ');
+            
+            return `mysqldump -u ${user} -h ${host} -p ${database} \\\n    ${tablesList} \\\n    > backup_changed_tables.sql`;
+        }
+
+        // Copy mysqldump command to clipboard
+        async function copyMysqldump() {
+            const textarea = document.getElementById('mysqldumpCommand');
+            const command = textarea.value;
+            
+            if (!command || command === 'Command generation cancelled.') {
+                alert('No command to copy. Please generate a mysqldump command first.');
+                return;
+            }
+
+            try {
+                await navigator.clipboard.writeText(command);
+                showCopySuccess();
+            } catch (err) {
+                // Fallback for older browsers
+                textarea.select();
+                textarea.setSelectionRange(0, 99999);
+                document.execCommand('copy');
+                showCopySuccess();
+            }
+        }
+
+        // Show copy success message
+        function showCopySuccess() {
+            const button = document.querySelector('button[onclick="copyMysqldump()"]');
+            const originalText = button.innerHTML;
+            
+            button.innerHTML = '<i class="fas fa-check"></i> Copied!';
+            button.style.background = '#38a169';
+            
+            setTimeout(() => {
+                button.innerHTML = originalText;
+                button.style.background = '';
+            }, 2000);
+        }
+
+        // Generate DROP TABLE statements
+        function generateDropTables() {
+            const changedTables = getChangedTables();
+            if (changedTables.length === 0) {
+                alert('No changed tables found to generate DROP statements.');
+                return;
+            }
+
+            const statements = buildDropTableStatements(changedTables);
+            document.getElementById('dropTablesCommand').value = statements;
+        }
+
+        // Build DROP TABLE statements
+        function buildDropTableStatements(tables) {
+            // Sort tables alphabetically A to Z
+            const sortedTables = [...tables].sort();
+            
+            const statements = sortedTables.map(tableName => 
+                `DROP TABLE IF EXISTS \`${tableName}\`;`
+            ).join('\n');
+            
+            return statements;
+        }
+
+        // Copy DROP TABLE statements to clipboard
+        async function copyDropTables() {
+            const textarea = document.getElementById('dropTablesCommand');
+            const statements = textarea.value;
+            
+            if (!statements) {
+                alert('No DROP statements to copy. Please generate DROP statements first.');
+                return;
+            }
+
+            try {
+                await navigator.clipboard.writeText(statements);
+                showDropCopySuccess();
+            } catch (err) {
+                // Fallback for older browsers
+                textarea.select();
+                textarea.setSelectionRange(0, 99999);
+                document.execCommand('copy');
+                showDropCopySuccess();
+            }
+        }
+
+        // Show copy success message for DROP statements
+        function showDropCopySuccess() {
+            const button = document.querySelector('button[onclick="copyDropTables()"]');
+            const originalText = button.innerHTML;
+            
+            button.innerHTML = '<i class="fas fa-check"></i> Copied!';
+            button.style.background = '#38a169';
+            
+            setTimeout(() => {
+                button.innerHTML = originalText;
+                button.style.background = '';
+            }, 2000);
+        }
+
+        // Show loading state
+        function showLoading() {
+            document.getElementById('tbody1').innerHTML = `
+                <tr><td colspan="3" class="loading">
+                    <div class="spinner"></div>
+                    <p>Loading...</p>
+                </td></tr>
+            `;
+            document.getElementById('tbody2').innerHTML = `
+                <tr><td colspan="3" class="loading">
+                    <div class="spinner"></div>
+                    <p>Loading...</p>
+                </td></tr>
+            `;
+            document.getElementById('summaryPanel').style.display = 'none';
+        }
+
+        // Format number with commas
+        function formatNumber(num) {
+            if (num === null || num === undefined) return '0';
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        }
+
+        // Auto-load on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-load the default files
+            setTimeout(() => {
+                loadAndCompare();
+            }, 500);
+        });
+    </script>
+</body>
+</html> 

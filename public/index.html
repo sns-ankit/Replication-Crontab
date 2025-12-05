@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MySQL Table Counter Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-database"></i>
+                    <h1>MySQL Table Counter</h1>
+                </div>
+                <div class="connection-status" id="connectionStatus">
+                    <i class="fas fa-circle"></i>
+                    <span>Connecting...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Configuration Panel -->
+        <div class="config-panel" id="configPanel">
+            <div class="config-content">
+                <h3><i class="fas fa-cog"></i> Database Configuration</h3>
+                <div class="config-form">
+                    <div class="form-group">
+                        <label for="dbHost">Host:</label>
+                        <input type="text" id="dbHost" placeholder="localhost" value="localhost">
+                    </div>
+                    <div class="form-group">
+                        <label for="dbPort">Port:</label>
+                        <input type="number" id="dbPort" placeholder="3306" value="3306">
+                    </div>
+                    <div class="form-group">
+                        <label for="dbUser">Username:</label>
+                        <input type="text" id="dbUser" placeholder="root">
+                    </div>
+                    <div class="form-group">
+                        <label for="dbPassword">Password:</label>
+                        <input type="password" id="dbPassword" placeholder="Enter password">
+                    </div>
+                    <div class="form-group">
+                        <label for="dbName">Database:</label>
+                        <select id="dbName">
+                            <option value="">Select Database</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="connectDatabase()">
+                        <i class="fas fa-plug"></i> Connect
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Database Selection -->
+            <div class="database-selector">
+                <div class="selector-content">
+                    <label for="databaseSelect">Select Database:</label>
+                    <select id="databaseSelect" onchange="loadTables()">
+                        <option value="">Choose a database...</option>
+                    </select>
+                    <button class="btn btn-secondary" onclick="refreshData()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-table"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalTables">0</h3>
+                        <p>Total Tables</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-list-ol"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalRows">0</h3>
+                        <p>Total Rows</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-hdd"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalSize">0 MB</h3>
+                        <p>Total Size</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="lastUpdated">-</h3>
+                        <p>Last Updated</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table List -->
+            <div class="table-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-list"></i> Table Details</h2>
+                    <div class="table-controls">
+                        <input type="text" id="searchInput" placeholder="Search tables..." onkeyup="filterTables()">
+                        <select id="sortSelect" onchange="sortTables()">
+                            <option value="rows-desc">Rows (High to Low)</option>
+                            <option value="rows-asc">Rows (Low to High)</option>
+                            <option value="name-asc">Name (A-Z)</option>
+                            <option value="name-desc">Name (Z-A)</option>
+                            <option value="size-desc">Size (High to Low)</option>
+                            <option value="size-asc">Size (Low to High)</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="exportToCSV()">
+                            <i class="fas fa-download"></i> Export CSV
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <table class="data-table" id="tableList">
+                        <thead>
+                            <tr>
+                                <th>Table Name</th>
+                                <th>Row Count</th>
+                                <th>Size (MB)</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <tr>
+                                <td colspan="4" class="no-data">No tables found. Please connect to a database.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loadingOverlay">
+            <div class="loading-content">
+                <div class="spinner"></div>
+                <p>Loading...</p>
+            </div>
+        </div>
+
+        <!-- Error Modal -->
+        <div class="modal" id="errorModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Error</h3>
+                    <button class="close-btn" onclick="closeModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p id="errorMessage"></p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary" onclick="closeModal()">OK</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html> 

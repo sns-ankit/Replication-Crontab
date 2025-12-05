@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crontab Schedule Analyzer</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo i {
+            font-size: 2.5rem;
+            color: #667eea;
+        }
+
+        .logo h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin: 0;
+        }
+
+        .upload-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .upload-content {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .file-input {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .file-input input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px dashed #cbd5e0;
+            border-radius: 8px;
+            background: #f7fafc;
+            cursor: pointer;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f7fafc;
+            color: #4a5568;
+            border: 2px solid #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            background: #edf2f7;
+            border-color: #cbd5e0;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+        }
+
+        .summary-card h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .summary-card p {
+            color: #718096;
+            font-weight: 500;
+            margin: 0;
+        }
+
+        .summary-card.safe {
+            border-left: 4px solid #38a169;
+        }
+
+        .summary-card.busy {
+            border-left: 4px solid #e53e3e;
+        }
+
+        .summary-card.warning {
+            border-left: 4px solid #d69e2e;
+        }
+
+        .timeline-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .timeline-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .timeline-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .timeline-container {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            background: white;
+        }
+
+        .timeline {
+            display: grid;
+            grid-template-columns: 60px repeat(24, 1fr);
+            min-width: 1200px;
+            background: white;
+        }
+
+        .timeline-header-row {
+            background: #f7fafc;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .timeline-cell {
+            padding: 8px 4px;
+            border-right: 1px solid #e2e8f0;
+            font-size: 0.8rem;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .timeline-hour {
+            background: #f7fafc;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .timeline-slot {
+            min-height: 30px;
+            position: relative;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .timeline-slot.busy {
+            background: #fed7d7;
+            border-left: 3px solid #e53e3e;
+        }
+
+        .timeline-slot.safe {
+            background: #c6f6d5;
+            border-left: 3px solid #38a169;
+        }
+
+        .timeline-slot.warning {
+            background: #fef5e7;
+            border-left: 3px solid #d69e2e;
+        }
+
+        .script-tooltip {
+            position: absolute;
+            background: #2d3748;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            z-index: 100;
+            max-width: 200px;
+            word-wrap: break-word;
+            display: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .timeline-slot:hover .script-tooltip {
+            display: block;
+        }
+
+        .quiet-windows {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .quiet-windows h3 {
+            margin-bottom: 20px;
+            color: #2d3748;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quiet-window-item {
+            background: #f0fff4;
+            border: 1px solid #38a169;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+
+        .quiet-window-item h4 {
+            color: #2f855a;
+            margin-bottom: 5px;
+        }
+
+        .quiet-window-item p {
+            color: #4a5568;
+            margin: 0;
+        }
+
+        .script-list {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .script-list h3 {
+            margin-bottom: 20px;
+            color: #2d3748;
+        }
+
+        .script-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .script-table th {
+            background: #f7fafc;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #4a5568;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .script-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #2d3748;
+        }
+
+        .script-table tr:hover {
+            background: #f7fafc;
+        }
+
+        .hourly-breakdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .hour-card {
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+        }
+
+        .hour-header {
+            background: #f7fafc;
+            padding: 12px 15px;
+            border-bottom: 1px solid #e2e8f0;
+            font-weight: 600;
+            color: #4a5568;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .hour-header.safe {
+            border-left: 4px solid #38a169;
+        }
+
+        .hour-header.warning {
+            border-left: 4px solid #d69e2e;
+        }
+
+        .hour-header.busy {
+            border-left: 4px solid #e53e3e;
+        }
+
+        .hour-content {
+            padding: 15px;
+        }
+
+        .script-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.9rem;
+        }
+
+        .script-item:last-child {
+            border-bottom: none;
+        }
+
+        .script-time {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 2px;
+        }
+
+        .script-name {
+            color: #4a5568;
+            font-size: 0.8rem;
+        }
+
+        .frequent-scripts {
+            background: #fff5f5;
+            border: 1px solid #fed7d7;
+            border-radius: 6px;
+            padding: 10px;
+            margin-top: 10px;
+        }
+
+        .frequent-scripts h4 {
+            color: #c53030;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .frequency-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .frequency-hourly {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .frequency-daily {
+            background: #fef5e7;
+            color: #d69e2e;
+        }
+
+        .frequency-weekly {
+            background: #e6fffa;
+            color: #2c7a7b;
+        }
+
+        .frequency-minutes {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e2e8f0;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .timeline {
+                min-width: 800px;
+            }
+            
+            .upload-content {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-clock"></i>
+                    <h1>Crontab Schedule Analyzer</h1>
+                </div>
+            </div>
+        </header>
+
+        <!-- Upload Section -->
+        <div class="upload-section">
+            <div class="upload-content">
+                <div class="file-input">
+                    <input type="file" id="crontabFile" accept=".txt" onchange="loadCrontab()">
+                </div>
+                <button class="btn btn-secondary" onclick="loadSampleCrontab()">
+                    <i class="fas fa-file-alt"></i> Load Sample
+                </button>
+            </div>
+        </div>
+
+        <!-- Summary Grid -->
+        <div class="summary-grid" id="summaryGrid" style="display: none;">
+            <div class="summary-card safe">
+                <h3 id="safeHours">0</h3>
+                <p>Safe Hours</p>
+            </div>
+            <div class="summary-card warning">
+                <h3 id="warningHours">0</h3>
+                <p>Warning Hours</p>
+            </div>
+            <div class="summary-card busy">
+                <h3 id="busyHours">0</h3>
+                <p>Busy Hours</p>
+            </div>
+            <div class="summary-card">
+                <h3 id="totalScripts">0</h3>
+                <p>Total Scripts</p>
+            </div>
+        </div>
+
+        <!-- Timeline Section -->
+        <div class="timeline-section" id="timelineSection" style="display: none;">
+            <div class="timeline-header">
+                <div class="timeline-title">24-Hour Schedule Timeline</div>
+                <div class="timeline-controls">
+                    <span style="color: #38a169;">🟢 Safe</span>
+                    <span style="color: #d69e2e;">🟡 Warning</span>
+                    <span style="color: #e53e3e;">🔴 Busy</span>
+                </div>
+            </div>
+            <div class="timeline-container">
+                <div class="timeline" id="timeline">
+                    <!-- Timeline will be generated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiet Windows -->
+        <div class="quiet-windows" id="quietWindows" style="display: none;">
+            <h3><i class="fas fa-shield-alt"></i> Recommended Maintenance Windows</h3>
+            <div id="quietWindowsList">
+                <!-- Quiet windows will be populated here -->
+            </div>
+        </div>
+
+        <!-- Hourly Breakdown -->
+        <div class="script-list" id="hourlyBreakdown" style="display: none;">
+            <h3><i class="fas fa-clock"></i> Hourly Activity Breakdown</h3>
+            <div id="hourlyBreakdownContent">
+                <!-- Hourly breakdown will be populated here -->
+            </div>
+        </div>
+
+        <!-- Script List -->
+        <div class="script-list" id="scriptList" style="display: none;">
+            <h3><i class="fas fa-list"></i> All Scheduled Scripts</h3>
+            <table class="script-table">
+                <thead>
+                    <tr>
+                        <th>Schedule</th>
+                        <th>Script Name</th>
+                        <th>Frequency</th>
+                        <th>Next Run</th>
+                    </tr>
+                </thead>
+                <tbody id="scriptTableBody">
+                    <!-- Scripts will be populated here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let crontabData = [];
+
+        // Load crontab file
+        function loadCrontab() {
+            const fileInput = document.getElementById('crontabFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Please select a crontab file');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const content = e.target.result;
+                parseCrontab(content);
+            };
+            reader.readAsText(file);
+        }
+
+        // Load sample crontab
+        function loadSampleCrontab() {
+            const sampleContent = `# m h  dom mon dow   command
+#20 1 * * * /home/bkup/bin/DatabaseBackup.sh
+5 20 * * * echo " " > /var/mail/mail
+05 5 * * * /samba/pubvol01/upload/tools/NewConnectorPullPost/LocalSyncUtil/RunPull.sh
+05 7 * * * /samba/pubvol01/upload/tools/NewConnectorPullPost/LocalSyncUtil/RunPull.sh
+*/15 *  * * * /samba/pubvol01/upload/tools/NewConnectorPullPost/LocalSyncUtil/SchedulePost/RunPost.sh
+40 15 * * * /samba/pubvol01/upload/tools/NewConnectorPullPost/LocalSyncUtil/VQResponse/VQAutoResponse.sh
+20 7 * * * /samba/pubvol01/upload/tools/NewConnectorPullPost/LocalSyncUtil/DuplicateResponse/DuplicateAutoResponse.sh
+18 * * * * /process/bin/SOC/monitor.sh >> /process/bin/SOC/monitor.log
+7 20 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/rundownloadbc.sh
+7 21 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/UploadFilesData.sh
+*/5 * * * * /samba/pubvol01/upload/tools/LocalSyncUtil/ImageSync.sh
+40 7 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/RunMCPull.sh
+30 7 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/SIDES_SaveAttachmentUtil/saveattachment.sh
+5 1 * * * /etc/init.d/tomcat stop;sleep 160; pkill java;sleep 5;/etc/init.d/tomcat start
+15 1 * * * /process/bin/tomcat_restart
+*/30 *  * * * /samba/pubvol01/upload/tools/LocalSyncUtil/CRSSyncDataUtility.sh
+*/53 * * * * /samba/pubvol01/upload/tools/LocalSyncUtil/RunDailyAuditUtil.sh
+30 17  * * * /samba/pubvol01/upload/tools/LocalSyncUtil/RunGoogleDriveSync.sh
+*/5  *  * * * /samba/pubvol01/upload/tools/freememory.sh
+10 15 * * * /process/bin/audit/CRS_Daily_EmailList_Util/CRS_Daily_Email_List_Util.sh
+*/30 00-15,16-22 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/AutoSendCRSUtility/AutoSendCRSUtil.sh
+9 15 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/AutoSendCRSUtility/AutoSendCRSUtil.sh
+50 15 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/1707/determination_hearing_email/determination_email.sh
+00 */1 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/1707/1707_determination_hearing_rfs/determination.sh
+45 21 * * * /samba/pubvol01/upload/tools/NJ_Non-Charges_Upload_Util/process-nj-non-charge-file.sh
+40 15 * * * /samba/pubvol01/upload/tools/CRSNotificationEmailUtil.sh
+00 9 * * * /samba/pubvol01/upload/tools/CRSReminderEmailUtil.sh
+10 8 * * 0,1,2,3,4,6 /samba/pubvol01/upload/tools/ReportEmailUtility.sh
+10 8 * * 5 /samba/pubvol01/upload/tools/CoFailedReportEmailUtility.sh
+05 17 * * * /samba/pubvol01/upload/tools/AutoResponseAudit/AutoResponseAuditUtility.sh
+55 11 * * * /process/bin/RotateLogs.sh
+35 15 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/cd lsides_vq_audit/VQPreAudit.sh
+*/59 * * * * /samba/pubvol01/upload/tools/LocalSyncUtil/gdrive/GdriveDeleteROC.sh
+05 6 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/1812/AutoCalculateTotalClientLiability.sh
+40 9 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/UpdateTotalClientLiabilityIntoReports/UpdateTotalClientLiabilityIntoReports.sh
+05 21 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/UpdateAvoidedLiabilityInReports/run.sh
+45 7 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/crsduedateissue/run.sh
+50 7 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/dailyaudit/reportaudit/CRSDailyAudit.sh
+05 23 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/undefined_name/undefinedNameFound.sh
+59 9 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/1840/UpdateAvoidedLiability.sh
+20 8 * * 6 /samba/pubvol01/upload/tools/LocalSyncUtil/1912/run.sh
+30 16 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/sides_due_util/DailyDueReport.sh
+*/5 * * * * /samba/pubvol01/upload/tools/LocalSyncUtil/2007/send_crs_link_response/send_crs_link_response.sh
+5 8 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/1987/Email_Blocked_Send_Notification/Email_Blocked_Send_Notification.sh
+40 8 6 * * /samba/pubvol01/upload/tools/LocalSyncUtil/2002/SSN_Converted_Weekly_Report/SSN_Converted_Weekly_Report.sh
+0 21 * * * /process/bin/RemoveOldBkupFiles.sh
+20 23 * * * /samba/pubvol01/upload/tools/LocalSyncUtil/UpdateSepcodeEslFromSheet/UpdateSepCodeEslFromSheet.sh
+*/30 * * * * /samba/pubvol01/upload/tools/LocalSyncUtil/email_charge_claim_protested_tolocal.sh
+15 17 * * * /process/bin/imgdocs_daily_bakup.sh
+00 23 * * * /process/bin/imgdocs_daily_bakup.sh
+00 04 * * 1 /samba/pubvol01/upload/tools/LocalSyncUtil/PA_Pull_SepPayroll/PAAPIPull.sh`;
+
+            parseCrontab(sampleContent);
+        }
+
+        // Parse crontab content
+        function parseCrontab(content) {
+            const lines = content.split('\n');
+            crontabData = [];
+
+            lines.forEach(line => {
+                line = line.trim();
+                
+                // Skip comments and empty lines
+                if (line.startsWith('#') || line === '') {
+                    return;
+                }
+
+                // Parse crontab entry
+                const parts = line.split(/\s+/);
+                if (parts.length >= 6) {
+                    const [minute, hour, day, month, weekday, ...commandParts] = parts;
+                    const command = commandParts.join(' ');
+                    
+                    if (command) {
+                        crontabData.push({
+                            minute,
+                            hour,
+                            day,
+                            month,
+                            weekday,
+                            command: command.trim()
+                        });
+                    }
+                }
+            });
+
+            analyzeSchedule();
+        }
+
+        // Analyze schedule and find quiet windows
+        function analyzeSchedule() {
+            const hourlyActivity = new Array(24).fill(0);
+            const hourlyScripts = new Array(24).fill().map(() => []);
+            const hourlyFrequentScripts = new Array(24).fill().map(() => []);
+
+            crontabData.forEach(entry => {
+                const hours = parseCronHours(entry.hour);
+                const minutes = parseCronMinutes(entry.minute);
+                const frequency = getFrequency(entry);
+                const isFrequent = frequency.includes('min') || frequency.includes('hour');
+                
+                hours.forEach(h => {
+                    minutes.forEach(m => {
+                        const timeKey = `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
+                        
+                        if (isFrequent) {
+                            // For frequent scripts, count them separately
+                            hourlyFrequentScripts[h].push({
+                                time: timeKey,
+                                command: entry.command,
+                                frequency: frequency,
+                                originalEntry: entry
+                            });
+                        } else {
+                            // For regular scripts, count normally
+                            hourlyActivity[h]++;
+                            hourlyScripts[h].push({
+                                time: timeKey,
+                                command: entry.command,
+                                frequency: frequency
+                            });
+                        }
+                    });
+                });
+            });
+
+            // Add frequent scripts to hourly activity count
+            hourlyFrequentScripts.forEach((scripts, hour) => {
+                if (scripts.length > 0) {
+                    hourlyActivity[hour] += scripts.length;
+                }
+            });
+
+            displaySummary(hourlyActivity);
+            displayTimeline(hourlyActivity, hourlyScripts, hourlyFrequentScripts);
+            findQuietWindows(hourlyActivity);
+            displayScriptList();
+            displayHourlyBreakdown(hourlyScripts, hourlyFrequentScripts);
+        }
+
+        // Parse cron hours
+        function parseCronHours(hourStr) {
+            if (hourStr === '*') {
+                return Array.from({length: 24}, (_, i) => i);
+            }
+            
+            const hours = [];
+            const parts = hourStr.split(',');
+            
+            parts.forEach(part => {
+                if (part.includes('/')) {
+                    const [range, step] = part.split('/');
+                    const [start, end] = range === '*' ? [0, 23] : range.split('-').map(Number);
+                    for (let i = start; i <= (end || start); i += parseInt(step)) {
+                        hours.push(i);
+                    }
+                } else if (part.includes('-')) {
+                    const [start, end] = part.split('-').map(Number);
+                    for (let i = start; i <= end; i++) {
+                        hours.push(i);
+                    }
+                } else {
+                    hours.push(parseInt(part));
+                }
+            });
+            
+            return [...new Set(hours)].sort((a, b) => a - b);
+        }
+
+        // Parse cron minutes
+        function parseCronMinutes(minuteStr) {
+            if (minuteStr === '*') {
+                return [0];
+            }
+            
+            const minutes = [];
+            const parts = minuteStr.split(',');
+            
+            parts.forEach(part => {
+                if (part.includes('/')) {
+                    const [range, step] = part.split('/');
+                    const [start, end] = range === '*' ? [0, 59] : range.split('-').map(Number);
+                    for (let i = start; i <= (end || start); i += parseInt(step)) {
+                        minutes.push(i);
+                    }
+                } else if (part.includes('-')) {
+                    const [start, end] = part.split('-').map(Number);
+                    for (let i = start; i <= end; i++) {
+                        minutes.push(i);
+                    }
+                } else {
+                    minutes.push(parseInt(part));
+                }
+            });
+            
+            return [...new Set(minutes)].sort((a, b) => a - b);
+        }
+
+        // Get frequency description
+        function getFrequency(entry) {
+            if (entry.minute.includes('*/') || entry.minute.includes('*')) {
+                const step = entry.minute.includes('*/') ? parseInt(entry.minute.split('/')[1]) : 60;
+                if (step <= 5) return 'Every 5 min';
+                if (step <= 15) return 'Every 15 min';
+                if (step <= 30) return 'Every 30 min';
+                return 'Every hour';
+            }
+            
+            if (entry.hour === '*' && entry.minute !== '*') return 'Daily';
+            if (entry.weekday !== '*') return 'Weekly';
+            return 'Daily';
+        }
+
+        // Display summary
+        function displaySummary(hourlyActivity) {
+            const totalScripts = crontabData.length;
+            const busyHours = hourlyActivity.filter(count => count > 5).length;
+            const warningHours = hourlyActivity.filter(count => count > 2 && count <= 5).length;
+            const safeHours = hourlyActivity.filter(count => count <= 2).length;
+
+            document.getElementById('totalScripts').textContent = totalScripts;
+            document.getElementById('busyHours').textContent = busyHours;
+            document.getElementById('warningHours').textContent = warningHours;
+            document.getElementById('safeHours').textContent = safeHours;
+
+            document.getElementById('summaryGrid').style.display = 'grid';
+        }
+
+        // Display timeline
+        function displayTimeline(hourlyActivity, hourlyScripts) {
+            const timeline = document.getElementById('timeline');
+            let html = '';
+
+            // Header row
+            html += '<div class="timeline-header-row">';
+            html += '<div class="timeline-cell timeline-hour">Hour</div>';
+            for (let i = 0; i < 24; i++) {
+                html += `<div class="timeline-cell">${i.toString().padStart(2, '0')}</div>`;
+            }
+            html += '</div>';
+
+            // Activity row
+            html += '<div class="timeline-header-row">';
+            html += '<div class="timeline-cell timeline-hour">Activity</div>';
+            for (let i = 0; i < 24; i++) {
+                const count = hourlyActivity[i];
+                let className = 'safe';
+                if (count > 5) className = 'busy';
+                else if (count > 2) className = 'warning';
+
+                const scripts = hourlyScripts[i];
+                const tooltip = scripts.map(s => `${s.time} - ${s.command.split('/').pop()}`).join('\n');
+                
+                html += `<div class="timeline-slot ${className}">`;
+                html += `<span style="font-size: 0.7rem; font-weight: bold;">${count}</span>`;
+                if (tooltip) {
+                    html += `<div class="script-tooltip">${tooltip}</div>`;
+                }
+                html += '</div>';
+            }
+            html += '</div>';
+
+            timeline.innerHTML = html;
+            document.getElementById('timelineSection').style.display = 'block';
+        }
+
+        // Find quiet windows
+        function findQuietWindows(hourlyActivity) {
+            const quietWindows = [];
+            
+            // Find consecutive safe hours
+            let startHour = -1;
+            let currentLength = 0;
+            
+            for (let i = 0; i < 48; i++) { // Check 48 hours to find overnight windows
+                const hour = i % 24;
+                const count = hourlyActivity[hour];
+                
+                if (count <= 2) { // Safe hour
+                    if (startHour === -1) {
+                        startHour = hour;
+                    }
+                    currentLength++;
+                } else {
+                    if (currentLength >= 3) { // Minimum 3 hour window
+                        const endHour = (hour - 1 + 24) % 24;
+                        quietWindows.push({
+                            start: startHour,
+                            end: endHour,
+                            length: currentLength,
+                            description: getTimeDescription(startHour, endHour)
+                        });
+                    }
+                    startHour = -1;
+                    currentLength = 0;
+                }
+            }
+            
+            // Handle case where quiet window spans midnight
+            if (currentLength >= 3) {
+                const endHour = (startHour + currentLength - 1) % 24;
+                quietWindows.push({
+                    start: startHour,
+                    end: endHour,
+                    length: currentLength,
+                    description: getTimeDescription(startHour, endHour)
+                });
+            }
+
+            // Sort by length (longest first)
+            quietWindows.sort((a, b) => b.length - a.length);
+
+            displayQuietWindows(quietWindows);
+        }
+
+        // Get time description
+        function getTimeDescription(start, end) {
+            const startTime = `${start.toString().padStart(2, '0')}:00`;
+            const endTime = `${end.toString().padStart(2, '0')}:59`;
+            
+            if (start <= end) {
+                return `${startTime} - ${endTime}`;
+            } else {
+                return `${startTime} - 23:59, 00:00 - ${endTime}`;
+            }
+        }
+
+        // Display quiet windows
+        function displayQuietWindows(quietWindows) {
+            const container = document.getElementById('quietWindowsList');
+            
+            if (quietWindows.length === 0) {
+                container.innerHTML = '<p style="color: #718096; text-align: center;">No quiet windows found. All hours have significant activity.</p>';
+            } else {
+                let html = '';
+                quietWindows.slice(0, 5).forEach((window, index) => {
+                    html += `
+                        <div class="quiet-window-item">
+                            <h4>Window ${index + 1}: ${window.description}</h4>
+                            <p>Duration: ${window.length} hours | Activity Level: Very Low</p>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            }
+            
+            document.getElementById('quietWindows').style.display = 'block';
+        }
+
+        // Display script list
+        function displayScriptList() {
+            const tbody = document.getElementById('scriptTableBody');
+            
+            let html = '';
+            crontabData.forEach(entry => {
+                const frequency = getFrequency(entry);
+                const frequencyClass = frequency.includes('min') ? 'frequency-minutes' : 
+                                     frequency.includes('Weekly') ? 'frequency-weekly' : 
+                                     frequency.includes('hour') ? 'frequency-hourly' : 'frequency-daily';
+                
+                const scriptName = entry.command.split('/').pop();
+                const nextRun = getNextRunTime(entry);
+                
+                html += `
+                    <tr>
+                        <td>${entry.minute} ${entry.hour} ${entry.day} ${entry.month} ${entry.weekday}</td>
+                        <td>${scriptName}</td>
+                        <td><span class="frequency-badge ${frequencyClass}">${frequency}</span></td>
+                        <td>${nextRun}</td>
+                    </tr>
+                `;
+            });
+            
+            tbody.innerHTML = html;
+            document.getElementById('scriptList').style.display = 'block';
+        }
+
+        // Display hourly breakdown
+        function displayHourlyBreakdown(hourlyScripts, hourlyFrequentScripts) {
+            const container = document.getElementById('hourlyBreakdownContent');
+            
+            let html = '<div class="hourly-breakdown">';
+            
+            for (let hour = 0; hour < 24; hour++) {
+                const regularScripts = hourlyScripts[hour];
+                const frequentScripts = hourlyFrequentScripts[hour];
+                const totalScripts = regularScripts.length + frequentScripts.length;
+                
+                let headerClass = 'safe';
+                if (totalScripts > 5) headerClass = 'busy';
+                else if (totalScripts > 2) headerClass = 'warning';
+                
+                html += `
+                    <div class="hour-card">
+                        <div class="hour-header ${headerClass}">
+                            <span>${hour.toString().padStart(2, '0')}:00 - ${hour.toString().padStart(2, '0')}:59</span>
+                            <span>${totalScripts} scripts</span>
+                        </div>
+                        <div class="hour-content">
+                `;
+                
+                // Regular scripts
+                if (regularScripts.length > 0) {
+                    regularScripts.forEach(script => {
+                        html += `
+                            <div class="script-item">
+                                <div class="script-time">${script.time}</div>
+                                <div class="script-name">${script.command.split('/').pop()}</div>
+                            </div>
+                        `;
+                    });
+                }
+                
+                // Frequent scripts (highlighted separately)
+                if (frequentScripts.length > 0) {
+                    html += `
+                        <div class="frequent-scripts">
+                            <h4>🔄 Frequent Scripts (${frequentScripts.length})</h4>
+                    `;
+                    
+                    frequentScripts.forEach(script => {
+                        html += `
+                            <div class="script-item">
+                                <div class="script-time">${script.time} (${script.frequency})</div>
+                                <div class="script-name">${script.command.split('/').pop()}</div>
+                            </div>
+                        `;
+                    });
+                    
+                    html += '</div>';
+                }
+                
+                if (totalScripts === 0) {
+                    html += '<div class="script-item"><em>No scripts scheduled</em></div>';
+                }
+                
+                html += `
+                        </div>
+                    </div>
+                `;
+            }
+            
+            html += '</div>';
+            container.innerHTML = html;
+            document.getElementById('hourlyBreakdown').style.display = 'block';
+        }
+
+        // Get next run time (simplified)
+        function getNextRunTime(entry) {
+            if (entry.minute.includes('*/') || entry.minute.includes('*')) {
+                return 'Multiple times per hour';
+            }
+            return 'Once per day';
+        }
+
+        // Auto-load sample on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                loadSampleCrontab();
+            }, 500);
+        });
+    </script>
+</body>
+</html> 
