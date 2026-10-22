@@ -400,6 +400,59 @@
             background: white;
         }
 
+        .restore-section {
+            background: #f7fafc;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .restore-section h3 {
+            margin-bottom: 15px;
+            color: #2d3748;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .restore-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .restore-output {
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .restore-output textarea {
+            width: 100%;
+            min-height: 260px;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            resize: vertical;
+            background: #f8f9fa;
+            color: #2d3748;
+        }
+
+        .restore-output textarea:focus {
+            outline: none;
+            background: white;
+        }
+
+        .restore-hint {
+            color: #718096;
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+        }
+
         .loading {
             text-align: center;
             padding: 40px;
@@ -449,11 +502,11 @@
             <div class="config-form">
                 <div class="form-group">
                     <label for="csv1Path">CSV File 1 Path:</label>
-                    <input type="text" id="csv1Path" value="mysql_tables_dcrv4_2025-08-06 (1).csv" placeholder="Enter filename (e.g., file1.csv)">
+                    <input type="text" id="csv1Path" value="exact_counts_10.168.89.21_dcrv4_2026-10-17.csv" placeholder="Enter filename (e.g., file1.csv)">
                 </div>
                 <div class="form-group">
                     <label for="csv2Path">CSV File 2 Path:</label>
-                    <input type="text" id="csv2Path" value="mysql_tables_dcrv4_2025-08-06.csv" placeholder="Enter filename (e.g., file2.csv)">
+                    <input type="text" id="csv2Path" value="exact_counts_10.168.89.22_dcrv4_2026-10-17.csv" placeholder="Enter filename (e.g., file2.csv)">
                 </div>
                 <button class="btn btn-primary" onclick="loadAndCompare()">
                     <i class="fas fa-sync-alt"></i> Compare Files
@@ -587,6 +640,24 @@
                     <textarea id="dropTablesCommand" readonly placeholder="DROP TABLE statements will appear here..."></textarea>
                 </div>
             </div>
+
+            <div class="restore-section" id="restoreSection" style="display: none;">
+                <h3>♻️ Restore Backup Commands</h3>
+                <p class="restore-hint">
+                    Restore the dump on the target server. If views depend on these tables, save them first, drop/restore tables, then recreate views if needed.
+                </p>
+                <div class="restore-controls">
+                    <button class="btn btn-primary" onclick="generateRestore()">
+                        <i class="fas fa-upload"></i> Generate Restore Command
+                    </button>
+                    <button class="btn btn-secondary" onclick="copyRestore()">
+                        <i class="fas fa-copy"></i> Copy Command
+                    </button>
+                </div>
+                <div class="restore-output">
+                    <textarea id="restoreCommand" readonly placeholder="Restore commands will appear here..."></textarea>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -652,12 +723,21 @@
         function parseCSV(csvText) {
             const lines = csvText.trim().split('\n');
             const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
+            const headerMap = {
+                'table_name': 'Table Name',
+                'table_rows': 'Row Count',
+                'size_mb': 'Size (MB)',
+                'Table Name': 'Table Name',
+                'Row Count': 'Row Count',
+                'Size (MB)': 'Size (MB)'
+            };
             
             return lines.slice(1).map(line => {
                 const values = line.split(',').map(v => v.trim().replace(/"/g, ''));
                 const row = {};
                 headers.forEach((header, index) => {
-                    row[header] = values[index] || '';
+                    const key = headerMap[header] || header;
+                    row[key] = values[index] || '';
                 });
                 return row;
             });
@@ -839,10 +919,11 @@
             
             document.getElementById('summaryPanel').style.display = 'block';
             
-            // Show mysqldump and drop tables sections if there are changed tables
+            // Show mysqldump, drop, and restore sections if there are changed tables
             if (differences.changed.length > 0) {
                 document.getElementById('mysqldumpSection').style.display = 'block';
                 document.getElementById('dropTablesSection').style.display = 'block';
+                document.getElementById('restoreSection').style.display = 'block';
             }
         }
 
@@ -988,6 +1069,95 @@
             button.innerHTML = '<i class="fas fa-check"></i> Copied!';
             button.style.background = '#38a169';
             
+            setTimeout(() => {
+                button.innerHTML = originalText;
+                button.style.background = '';
+            }, 2000);
+        }
+
+        // Generate restore backup command
+        function generateRestore() {
+            const changedTables = getChangedTables();
+            if (changedTables.length === 0) {
+                alert('No changed tables found to generate restore command.');
+                return;
+            }
+
+            const command = buildRestoreCommand(changedTables);
+            document.getElementById('restoreCommand').value = command;
+        }
+
+        // Build restore commands (read dump file into target MySQL)
+        function buildRestoreCommand(tables) {
+            const host = prompt('Enter TARGET MySQL host (server to restore into):', '10.168.89.22');
+            const user = prompt('Enter MySQL username:', 'root');
+            const database = prompt('Enter database name:', 'dcrv4');
+            const dumpFile = prompt('Enter dump file name:', 'backup_changed_tables.sql');
+
+            if (!host || !user || !database || !dumpFile) {
+                return 'Command generation cancelled.';
+            }
+
+            const sortedTables = [...tables].sort();
+            const dropStatements = sortedTables
+                .map(t => `DROP TABLE IF EXISTS \`${t}\`;`)
+                .join('\n');
+
+            return `# === Restore changed tables on ${host} / ${database} ===
+# Safe order when views depend on tables:
+#   1) list/save views  2) drop tables  3) restore dump  4) recreate views if needed
+
+# 1) List all views in the database (check which depend on changed tables)
+mysql -u ${user} -h ${host} -p -e "
+SELECT TABLE_NAME AS view_name
+FROM information_schema.VIEWS
+WHERE TABLE_SCHEMA = '${database}';
+"
+
+# 2) Optional: backup specific view definitions before dropping tables
+# mysqldump -u ${user} -h ${host} -p --no-data ${database} VIEW_NAME_HERE > views_backup.sql
+
+# 3) Drop changed tables on TARGET
+mysql -u ${user} -h ${host} -p ${database} <<'EOF'
+${dropStatements}
+EOF
+
+# 4) Restore dump into TARGET
+mysql -u ${user} -h ${host} -p ${database} < ${dumpFile}
+
+# 5) If a view was dropped or is invalid after restore, recreate it:
+# mysql -u ${user} -h ${host} -p ${database} < views_backup.sql
+`;
+        }
+
+        // Copy restore command to clipboard
+        async function copyRestore() {
+            const textarea = document.getElementById('restoreCommand');
+            const command = textarea.value;
+
+            if (!command || command === 'Command generation cancelled.') {
+                alert('No command to copy. Please generate a restore command first.');
+                return;
+            }
+
+            try {
+                await navigator.clipboard.writeText(command);
+                showRestoreCopySuccess();
+            } catch (err) {
+                textarea.select();
+                textarea.setSelectionRange(0, 99999);
+                document.execCommand('copy');
+                showRestoreCopySuccess();
+            }
+        }
+
+        function showRestoreCopySuccess() {
+            const button = document.querySelector('button[onclick="copyRestore()"]');
+            const originalText = button.innerHTML;
+
+            button.innerHTML = '<i class="fas fa-check"></i> Copied!';
+            button.style.background = '#38a169';
+
             setTimeout(() => {
                 button.innerHTML = originalText;
                 button.style.background = '';
